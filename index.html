@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Coworking Space Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3a5f 0%, #2c5282 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .presentation-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(30, 58, 95, 0.3);
+            max-width: 1200px;
+            width: 100%;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .slide {
+            display: none;
+            padding: 60px;
+            min-height: 700px;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .slide-header {
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #1e3a5f;
+        }
+
+        .slide-title {
+            font-size: 2.5em;
+            color: #1e3a5f;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .slide-subtitle {
+            font-size: 1.2em;
+            color: #666;
+            font-weight: 400;
+        }
+
+        .slide-content {
+            font-size: 1.1em;
+            line-height: 1.8;
+            color: #4a5568;
+        }
+
+        .slide-content h2 {
+            color: #1e3a5f;
+            font-size: 1.8em;
+            margin: 30px 0 15px 0;
+        }
+
+        .slide-content h3 {
+            color: #2c5282;
+            font-size: 1.4em;
+            margin: 25px 0 10px 0;
+        }
+
+        .slide-content ul, .slide-content ol {
+            margin-left: 30px;
+            margin-bottom: 20px;
+        }
+
+        .slide-content li {
+            margin-bottom: 12px;
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, #1e3a5f15 0%, #2c528215 100%);
+            border-left: 5px solid #1e3a5f;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .danger-box {
+            background: #f8d7da;
+            border-left: 5px solid #dc3545;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .success-box {
+            background: #d4edda;
+            border-left: 5px solid #28a745;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .info-box {
+            background: #d1ecf1;
+            border-left: 5px solid #17a2b8;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        th {
+            background: linear-gradient(135deg, #1e3a5f 0%, #2c5282 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 60px;
+            background: linear-gradient(135deg, #1e3a5f15 0%, #2c528215 100%);
+            border-top: 2px solid #1e3a5f;
+        }
+
+        .nav-button {
+            background: linear-gradient(135deg, #1e3a5f 0%, #2c5282 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1em;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(30, 58, 95, 0.4);
+        }
+
+        .nav-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(30, 58, 95, 0.6);
+        }
+
+        .nav-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .slide-counter {
+            font-size: 1.1em;
+            color: #1e3a5f;
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: #e0e0e0;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #1e3a5f 0%, #2c5282 100%);
+            transition: width 0.3s ease;
+        }
+
+        .keyboard-hint {
+            text-align: center;
+            color: #999;
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+
+        .stage-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-left: 6px solid #1e3a5f;
+        }
+
+        .step-list {
+            counter-reset: step-counter;
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .step-list li {
+            counter-increment: step-counter;
+            margin-bottom: 15px;
+            padding-left: 50px;
+            position: relative;
+        }
+
+        .step-list li::before {
+            content: counter(step-counter);
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 35px;
+            height: 35px;
+            background: #2c5282;
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 35px;
+            font-weight: bold;
+        }
+
+        .emoji {
+            font-size: 1.5em;
+        }
+
+        .wristband {
+            display: inline-block;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin: 5px;
+        }
+
+        .wristband-blue { background: #3b82f6; color: white; }
+        .wristband-yellow { background: #fbbf24; color: #333; }
+        .wristband-orange { background: #f97316; color: white; }
+        .wristband-green { background: #22c55e; color: white; }
+        .wristband-red { background: #dc3545; color: white; }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .metric-card {
+            text-align: center;
+            padding: 25px;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            border-radius: 15px;
+        }
+
+        .metric-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #1e3a5f;
+        }
+
+        .metric-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .before-after {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            margin: 30px 0;
+        }
+
+        .before-card, .after-card {
+            padding: 30px;
+            border-radius: 15px;
+        }
+
+        .before-card {
+            background: #fef2f2;
+            border: 2px solid #fecaca;
+        }
+
+        .after-card {
+            background: #f0fdf4;
+            border: 2px solid #bbf7d0;
+        }
+
+        .feature-label {
+            display: inline-block;
+            background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .bridge-sentence {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-left: 5px solid #f59e0b;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 8px;
+            font-style: italic;
+            font-size: 1.05em;
+            color: #92400e;
+        }
+
+        @media (max-width: 768px) {
+            .slide {
+                padding: 30px;
+                min-height: 500px;
+            }
+
+            .slide-title {
+                font-size: 1.8em;
+            }
+
+            .navigation {
+                padding: 15px 30px;
+            }
+
+            .nav-button {
+                padding: 10px 20px;
+                font-size: 0.9em;
+            }
+
+            .metric-grid, .before-after {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation-container">
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <!-- Slide 1: Cover Page -->
+        <div class="slide active">
+            <div style="display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100%; text-align: center;">
+                <div style="margin-bottom: 40px;">
+                    <div style="font-size: 5em; margin-bottom: 20px;">🏢</div>
+                    <h1 style="font-size: 3em; color: #1e3a5f; margin-bottom: 20px;">Smart Coworking Space</h1>
+                    <h2 style="font-size: 2em; color: #2c5282; margin-bottom: 30px;">Management System</h2>
+                    <p style="font-size: 1.3em; color: #666;">Empowering Your Receptionist with Smart Technology</p>
+                    <div style="width: 200px; height: 4px; background: linear-gradient(90deg, #1e3a5f 0%, #2c5282 100%); margin: 30px auto;"></div>
+                </div>
+
+                <div class="highlight-box" style="max-width: 800px; padding: 30px;">
+                    <p style="font-size: 1.3em; color: #1e3a5f; font-weight: 600;">Automated Tracking • Real-Time Visibility • Smart Enforcement</p>
+                    <p style="font-size: 1.1em; margin-top: 15px;">Smart wristbands that track presence automatically • Zone tracking • Live dashboards • Mobile alerts</p>
+                    <p style="font-size: 1em; margin-top: 10px; color: #666;">Enhancing your front desk experience with intelligent automation</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 2: The Challenges We Face (problems only) -->
+        <div class="slide">
+            <div class="slide-header">
+                <h1 class="slide-title">The Challenges We Face</h1>
+                <p class="slide-subtitle">Even With a Great Receptionist</p>
+            </div>
+            <div class="slide-content">
+                <div class="danger-box">
+                    <h3>⚠️ Common Coworking Space Challenges</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 35%;">Challenge</th>
+                                <th style="width: 65%;">What Really Happens</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <strong>Manual Check-in Bottlenecks</strong><br>
+                                    <span style="font-size: 0.85em; color: #666;">📋 The morning rush problem</span>
+                                </td>
+                                <td>
+                                    <p style="margin-bottom: 10px;"><strong>Picture this:</strong> It's 9 AM on a Monday. 15 members arrive at once. Everyone lines up at the front desk.</p>
+                                    <ul style="font-size: 0.9em; margin: 8px 0; padding-left: 20px;">
+                                        <li>Members wait 10-15 minutes just to check in</li>
+                                        <li>They're late to their own meetings</li>
+                                        <li>Receptionist is overwhelmed—no time for anything else</li>
+                                        <li>Members get frustrated and complain</li>
+                                        <li>New visitors see the chaos and question your professionalism</li>
+                                    </ul>
+                                    <p style="margin-top: 10px; font-size: 0.9em; color: #dc3545;"><strong>Result:</strong> Bad start to the day. Unhappy members. Stressed receptionist.</p>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <strong>No Real-Time Visibility</strong><br>
+                                    <span style="font-size: 0.85em; color: #666;">🔍 The "I don't know" problem</span>
+                                </td>
+                                <td>
+                                    <p style="margin-bottom: 10px;"><strong>The daily question:</strong> "How many people do we have right now?"</p>
+                                    <ul style="font-size: 0.9em; margin: 8px 0; padding-left: 20px;">
+                                        <li>Owner calls: "Is it busy today?" → Receptionist walks around counting heads</li>
+                                        <li>Member asks: "Are there desks available?" → Receptionist guesses or checks manually</li>
+                                        <li>Meeting room inquiry: "Can I book it?" → Nobody knows if it's actually free</li>
+                                        <li>Planning events? Hard to know which days are typically busy</li>
+                                        <li>Running promotions? Can't tell if they're working or not</li>
+                                    </ul>
+                                    <p style="margin-top: 10px; font-size: 0.9em; color: #dc3545;"><strong>Result:</strong> Flying blind. Making decisions without facts. Missed opportunities.</p>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <strong>Time Enforcement Gaps</strong><br>
+                                    <span style="font-size: 0.85em; color: #666;">⏰ The "they're still here?" problem</span>
+                                </td>
+                                <td>
+                                    <p style="margin-bottom: 10px;"><strong>Day use ends at 6 PM:</strong> But who's actually tracking?</p>
+                                    <ul style="font-size: 0.9em; margin: 8px 0; padding-left: 20px;">
+                                        <li>Someone paid for 6 AM-6 PM. It's now 7:30 PM and they're still working</li>
+                                        <li>Receptionist is busy—doesn't notice the overstay</li>
+                                        <li>Next day, the same thing happens. And the next.</li>
+                                        <li>Guest arrives with a member at 2 PM. Member leaves at 4 PM. Guest stays until 8 PM</li>
+                                        <li>No way to know unless you personally remember every face and time</li>
+                                        <li>That's ₱300-₱600 in lost revenue per overstay. Every day.</li>
+                                    </ul>
+                                    <p style="margin-top: 10px; font-size: 0.9em; color: #dc3545;"><strong>Result:</strong> Money slipping through the cracks. Unfair to paying members who follow rules.</p>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <strong>Empty Desks</strong><br>
+                                    <span style="font-size: 0.85em; color: #666;">💸 The wasted space problem</span>
+                                </td>
+                                <td>
+                                    <p style="margin-bottom: 10px;"><strong>The math doesn't add up:</strong></p>
+                                    <ul style="font-size: 0.9em; margin: 8px 0; padding-left: 20px;">
+                                        <li>You have 50 desks and pay rent for all 50</li>
+                                        <li>On Monday, only 25 people show up → 25 desks sitting empty</li>
+                                        <li>On Tuesday, it's packed. On Wednesday, empty again</li>
+                                        <li>Empty desks = wasted money every single month</li>
+                                        <li>Want to run a "Happy Hour" promotion to fill empty slots? No data to pick the right time</li>
+                                        <li>Thinking of expanding? No idea if you actually need more space</li>
+                                        <li>Planning a member event? Hard to know when most people are around</li>
+                                    </ul>
+                                    <p style="margin-top: 10px; font-size: 0.9em; color: #dc3545;"><strong>Result:</strong> Paying for space you don't use. Missing revenue opportunities.</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: Solution Overview (NEW) -->
+        <div class="slide">
+            <div class="slide-header">
+                <h1 class="slide-title">Solution Overview</h1>
+                <p class="slide-subtitle">Simple Technology That Solves Real Problems</p>
+            </div>
+            <div class="slide-content">
+                <div class="bridge-sentence">
+                    <strong>Now that we've seen the challenges, let's look at how smart automation can solve them—all while keeping your receptionist at the heart of your operations.</strong>
+                </div>
+
+                <div class="info-box">
+                    <h3>🎯 The Core Idea: Smart Wristbands</h3>
+                    <p><strong>What are smart wristbands?</strong> These are small, comfortable wristbands that members wear during their visit. They automatically communicate with sensors in your space to track where people are—no manual check-ins or head counts needed.</p>
+                    <p style="margin-top: 10px;"><strong>How do they work?</strong> Each wristband sends a unique signal that ceiling sensors detect. The system instantly knows who's in which zone and updates all screens in real-time. No buttons to press, no apps to open—just put it on and go.</p>
+                </div>
+
+                <h2>The Three Pillars of Our Solution</h2>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 30px 0;">
+                    <div class="stage-card" style="border-left-color: #3b82f6;">
+                        <h4 style="text-align: center;">🔵 Smart Wristbands</h4>
+                        <p style="font-size: 0.9em; text-align: center; margin-top: 10px;">Automatically track presence without manual monitoring</p>
+                        <ul style="font-size: 0.85em; margin-top: 10px;">
+                            <li>No buttons or apps needed</li>
+                            <li>Works automatically when worn</li>
+                            <li>Battery lasts 9 months</li>
+                            <li>Water-resistant design</li>
+                        </ul>
+                    </div>
+                    <div class="stage-card" style="border-left-color: #22c55e;">
+                        <h4 style="text-align: center;">📱 Self-Service Check-in</h4>
+                        <p style="font-size: 0.9em; text-align: center; margin-top: 10px;">Members check themselves in under 10 seconds</p>
+                        <ul style="font-size: 0.85em; margin-top: 10px;">
+                            <li>Scan QR code at tablet</li>
+                            <li>Get assigned wristband</li>
+                            <li>Receptionist handles exceptions only</li>
+                            <li>No more waiting in line</li>
+                        </ul>
+                    </div>
+                    <div class="stage-card" style="border-left-color: #f97316;">
+                        <h4 style="text-align: center;">📊 Live Dashboard</h4>
+                        <p style="font-size: 0.9em; text-align: center; margin-top: 10px;">Everyone sees real-time occupancy instantly</p>
+                        <ul style="font-size: 0.85em; margin-top: 10px;">
+                            <li>Public TV shows who's here</li>
+                            <li>Receptionist gets alerts</li>
+                            <li>Management sees metrics</li>
+                            <li>Always accurate, always current</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h2>What Are "Zones"?</h2>
+                <div class="highlight-box">
+                    <p><strong>Zones</strong> are simply different areas in your coworking space—like Hot Desk Area, Meeting Rooms, Lounge, Quiet Zone, etc. The system knows which zone each person is in based on ceiling sensor location. This means you can see at a glance: "3 people in Meeting Room A, 12 in Hot Desk Area, 2 in Lounge."</p>
+                    <p style="margin-top: 10px;"><strong>Why does this matter?</strong> You can enforce zone access rules (like "meeting room bookings only"), optimize space usage, and help members find available areas quickly.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Before vs. After -->
+        <div class="slide">
+            <div class="slide-header">
+                <h1 class="slide-title">Before vs. After</h1>
+                <p class="slide-subtitle">How Things Change</p>
+            </div>
+            <div class="slide-content">
+                <div class="bridge-sentence">
+                    <strong>Now that you understand how smart wristbands and tracking work, let's see the practical difference this makes in day-to-day operations.</strong>
+                </div>
+
+                <div class="before-after">
+                    <div class="before-card">
+                        <h3 style="color: #dc3545; margin-bottom: 20px;">❌ BEFORE (Manual)</h3>
+                        <ul style="list-style: none; padding: 0;">
+                            <li style="margin-bottom: 15px; padding-left: 25px; position: relative;">
+                                <span style="position: absolute; left: 0; color: #dc3545;">✗</span>
+                                Members wait in line during peak hours
+                            </li>
+                            <li style="margin-bottom: 15px; padding-left: 25px; position: relative;">
+                                <span style="position: absolute; left: 0; color: #dc3545;">✗</span>
+                                Receptionist manually checks who's in which zone
+                            </li>
+                            <li style="margin-bottom: 15px; padding-left: 25px; position: relative;">
+                                <span style="position: absolute; left: 0; color: #dc3545;">✗</span>
+                                Day-use overruns caught only if spotted
+                            </li>
+                            <li style="margin-bottom: 15px; padding-left: 25px; position: relative;">
+                                <span style="position: absolute; left: 0; color: #dc3545;">✗</span>
+                                No way to know real-time occupancy at a glance
+                            </li>
+                            <li style="margin-bottom: 15px; padding-left: 25px; position: relative;">
+                                <span style="position: absolute; left: 0; color: #dc3545;">✗</span>
+                                Members must call to check desk availability
+                            </li>
+                            <li style="margin-bottom: 15px; padding-left: 25px; position: relative;">
+                                <span style="position: absolute; left: 0; color: #dc3545;">✗</span>
+                                Guests may overstay without detection
+                            </li>
+                            <li style="padding-left: 25px; position: relative;">
+                                <span style="position: absolute; left: 0; color: #dc3545;">✗</span>
+                                Management asks "How many people do we have?" → receptionist counts manually
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="after-card">
+                        <h3 style="color: #28a745; margin-bottom: 20px;">✅ AFTER (Smart System)</h3>
+                        <ul style="list-style: none; padding: 0;">
+                            <li style="margin-bottom: 15px; padding-left: 25px; position: relative;">
+                                <span style="position: absolute; left: 0; color: #28a745;">✓</span>
+                                Self-service check-in (&lt;10 seconds); receptionist assists exceptions
+                            </li>
+                            <li style="margin-bottom: 15px; padding-left: 25px; position: relative;">
+                                <span style="position: absolute; left: 0; color: #28a745;">✓</span>
+                                Live dashboard shows everyone's location automatically
+                            </li>
+                            <li style="margin-bottom: 15px; padding-left: 25px; position: relative;">
+                                <span style="position: absolute; left: 0; color: #28a745;">✓</span>
+                                System alerts when day-use expires; wristband turns RED
+                            </li>
+                            <li style="margin-bottom: 15px; padding-left: 25px; position: relative;">
+                                <span style="position: absolute; left: 0; color: #28a745;">✓</span>
+                                Public TV shows live occupancy: 12/50 active, 38 desks available
+                            </li>
+                            <li style="margin-bottom: 15px; padding-left: 25px; position: relative;">
+                                <span style="position: absolute; left: 0; color: #28a745;">✓</span>
+                                Members book desks online from home; see real-time availability
+                            </li>
+                            <li style="margin-bottom: 15px; padding-left: 25px; position: relative;">
+                                <span style="position: absolute; left: 0; color: #28a745;">✓</span>
+                                Host departs? System alerts immediately; guest wristband turns RED
+                            </li>
+                            <li style="padding-left: 25px; position: relative;">
+                                <span style="position: absolute; left: 0; color: #28a745;">✓</span>
+                                Receptionist tablet shows all metrics at a glance
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <h3>💡 The Receptionist's New Role</h3>
+                    <p><strong>Less time on:</strong> Manual check-ins, tracking who's where, reminding people of time limits</p>
+                    <p style="margin-top: 10px;"><strong>More time for:</strong> Member engagement, community building, event coordination, sales tours, problem-solving</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: How It Works - Tracking (NEW - simplified) -->
+        <div class="slide">
+            <div class="slide-header">
+                <h1 class="slide-title">How It Works - Tracking</h1>
+                <p class="slide-subtitle">Automatic Presence Detection, Explained Simply</p>
+            </div>
+            <div class="slide-content">
+                <div class="info-box">
+                    <h3>📡 How Automatic Tracking Works</h3>
+                    <p>The system detects where people are without anyone lifting a finger. Here's the simple version:</p>
+                </div>
+
+                <ol class="step-list">
+                    <li><strong>Wristband broadcasts its presence</strong> - Sends a unique signal automatically every second</li>
+                    <li><strong>6 ceiling sensors detect the signal</strong> - Strategically placed sensors pick up wristband signals throughout your space</li>
+                    <li><strong>System calculates location</strong> - Based on which sensors are strongest, system knows which zone the person is in</li>
+                    <li><strong>All screens update instantly</strong> - Public TV, receptionist tablet, and management dashboard show current location</li>
+                </ol>
+
+                <h2>Who Sees What?</h2>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px;">
+                    <div class="stage-card" style="border-left-color: #3b82f6;">
+                        <h4>👥 Members See</h4>
+                        <p style="font-size: 0.85em; margin-top: 10px;">Public 55" TV shows everyone present, their location, and time remaining</p>
+                    </div>
+                    <div class="stage-card" style="border-left-color: #22c55e;">
+                        <h4>💁 Receptionist Sees</h4>
+                        <p style="font-size: 0.85em; margin-top: 10px;">Full dashboard with alerts, revenue, occupancy metrics, exception handling</p>
+                    </div>
+                    <div class="stage-card" style="border-left-color: #8b5cf6;">
+                        <h4>👨‍💼 Management Sees</h4>
+                        <p style="font-size: 0.85em; margin-top: 10px;">Real-time occupancy, peak hours, utilization trends from anywhere</p>
+                    </div>
+                </div>
+
+                <h2>Color-Coded Wristbands: What Each Color Means</h2>
+                <div class="highlight-box">
+                    <p><strong>Why color coding?</strong> At a glance, anyone can see a person's status. This visual system creates natural accountability and helps receptionists prioritize attention.</p>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin: 20px 0;">
+                    <div style="text-align: center; padding: 15px; background: #f0f9ff; border-radius: 10px;">
+                        <div class="wristband wristband-blue" style="font-size: 0.9em;">🔵 BLUE</div>
+                        <p style="font-size: 0.85em; margin-top: 10px; font-weight: 600;">Active Member</p>
+                        <p style="font-size: 0.75em;">Time remaining</p>
+                    </div>
+                    <div style="text-align: center; padding: 15px; background: #fefce8; border-radius: 10px;">
+                        <div class="wristband wristband-yellow" style="font-size: 0.9em;">🟡 YELLOW</div>
+                        <p style="font-size: 0.85em; margin-top: 10px; font-weight: 600;">Guest</p>
+                        <p style="font-size: 0.75em;">Host must be present</p>
+                    </div>
+                    <div style="text-align: center; padding: 15px; background: #fff7ed; border-radius: 10px;">
+                        <div class="wristband wristband-orange" style="font-size: 0.9em;">🟠 ORANGE</div>
+                        <p style="font-size: 0.85em; margin-top: 10px; font-weight: 600;">Walk-in</p>
+                        <p style="font-size: 0.75em;">Pay-as-you-go</p>
+                    </div>
+                    <div style="text-align: center; padding: 15px; background: #fef2f2; border-radius: 10px;">
+                        <div class="wristband wristband-red" style="font-size: 0.9em;">🔴 RED</div>
+                        <p style="font-size: 0.85em; margin-top: 10px; font-weight: 600;">Attention Needed</p>
+                        <p style="font-size: 0.75em;">Expired or violation</p>
+                    </div>
+                </div>
+
+                <div class="success-box">
+                    <h3>✅ The Result: Always Know Who's Where</h3>
+                    <p><strong>Before:</strong> "How many people do we have?" → Receptionist walks around counting (takes 5-10 minutes, often inaccurate)</p>
+                    <p><strong>After:</strong> Glance at any screen → "12 people present. 8 in hot desk area. 3 in meeting rooms. 1 in lounge." (instant, always accurate)</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: How Entry Works -->
+        <div class="slide">
+            <div class="slide-header">
+                <h1 class="slide-title">How Entry Works</h1>
+                <p class="slide-subtitle">Self-Service Check-in (&lt;10 seconds)</p>
+            </div>
+            <div class="slide-content">
+                <div class="success-box">
+                    <h3>The Self-Service Flow</h3>
+                    <p style="font-size: 0.95em;">Most members check themselves in—receptionist only assists when needed</p>
+                </div>
+
+                <ol class="step-list">
+                    <li><strong>Member opens web app</strong> - Shows a secure QR code that refreshes regularly</li>
+                    <li><strong>Scan at tablet</strong> - Camera reads QR; system validates package, time, inventory</li>
+                    <li><strong>Payment (if needed)</strong> - GCash/Maya/Cash accepted on tablet</li>
+                    <li><strong>Get wristband</strong> - Screen shows "Take Wristband #07 (Blue)"</li>
+                    <li><strong>Auto-activate</strong> - Wristband starts broadcasting immediately</li>
+                    <li><strong>Find your spot</strong> - Pre-booked: "Desk #12" | Walk-in: "Any available desk"</li>
+                    <li><strong>Dashboard updates</strong> - Public screen shows "🔵 Juan D. - Hot Desk - 6hrs remaining"</li>
+                </ol>
+
+                <div class="info-box">
+                    <h3>🎯 What the Receptionist Sees</h3>
+                    <p>The receptionist's tablet shows a live monitor with:</p>
+                    <ul style="margin-top: 10px;">
+                        <li><strong>People inside:</strong> 12/50</li>
+                        <li><strong>Wristbands available:</strong> 38 in rack</li>
+                        <li><strong>Today's revenue:</strong> ₱12,400</li>
+                        <li><strong>Alerts:</strong> Only exceptions needing attention</li>
+                    </ul>
+                </div>
+
+                <div class="highlight-box">
+                    <h3>⚠️ When Receptionist Steps In</h3>
+                    <p><strong>Manual Check-in</strong> is used for:</p>
+                    <ul style="margin-top: 10px;">
+                        <li>Member forgot phone or battery died</li>
+                        <li>First-time users needing guidance</li>
+                        <li>VIP members wanting personal service</li>
+                        <li>System issues (QR not scanning, etc.)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Real-Time Tracking (shortened) -->
+        <div class="slide">
+            <div class="slide-header">
+                <h1 class="slide-title">Real-Time Tracking</h1>
+                <p class="slide-subtitle">Live Visibility For Everyone</p>
+            </div>
+            <div class="slide-content">
+                <div class="bridge-sentence">
+                    <strong>Now that you've seen how tracking works, here's how it transforms visibility and accountability across your entire operation.</strong>
+                </div>
+
+                <div class="info-box">
+                    <h3>📊 Live Dashboard Example</h3>
+                    <div style="background: white; padding: 20px; border-radius: 10px; border: 2px solid #e2e8f0; font-family: monospace; font-size: 0.9em;">
+                        <div style="border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 10px;">
+                            <strong>📍 COWORKING SPACE - LIVE OCCUPANCY</strong><br>
+                            Last updated: Just now
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px;">
+                            <div style="background: #f0fdf4; padding: 10px; border-radius: 5px;">
+                                <strong>🟢 Inside: 12</strong><br>
+                                <span style="color: #666;">of 50 desks</span>
+                            </div>
+                            <div style="background: #fefce8; padding: 10px; border-radius: 5px;">
+                                <strong>🟡 Guests: 3</strong><br>
+                                <span style="color: #666;">with hosts</span>
+                            </div>
+                            <div style="background: #fef2f2; padding: 10px; border-radius: 5px;">
+                                <strong>🔴 Alerts: 1</strong><br>
+                                <span style="color: #666;">time expired</span>
+                            </div>
+                        </div>
+                        <div style="margin-top: 15px; border-top: 1px solid #eee; padding-top: 10px;">
+                            <strong>BY ZONE:</strong><br>
+                            🪑 Hot Desk: 8 people<br>
+                            📋 Meeting Room A: 2 people<br>
+                            📋 Meeting Room B: 2 people<br>
+                            ☕ Lounge: 0 people
+                        </div>
+                    </div>
+                </div>
+
+                <h2>Why Real-Time Matters</h2>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">
+                    <div class="stage-card" style="border-left-color: #3b82f6;">
+                        <h5>📱 Members Can Check Availability</h5>
+                        <p style="font-size: 0.85em;">"Is it busy today?" → Check app before coming. No more wasted trips.</p>
+                    </div>
+                    <div class="stage-card" style="border-left-color: #22c55e;">
+                        <h5>💁 Receptionist Stays Informed</h5>
+                        <p style="font-size: 0.85em;">No more manual counting. Glance at tablet for instant answers.</p>
+                    </div>
+                    <div class="stage-card" style="border-left-color: #f97316;">
+                        <h5>👨‍💼 Management Makes Data-Driven Decisions</h5>
+                        <p style="font-size: 0.85em;">Know peak times, optimize staffing, plan events intelligently.</p>
+                    </div>
+                    <div class="stage-card" style="border-left-color: #8b5cf6;">
+                        <h5>⚡ Natural Accountability</h5>
+                        <p style="font-size: 0.85em;">Public display creates social pressure—people follow time limits.</p>
+                    </div>
+                </div>
+
+                <div class="highlight-box">
+                    <h3>💡 Key Benefit: No More "I Don't Know"</h3>
+                    <p><strong>Question:</strong> "How many people do we have right now?"<br>
+                    <strong>Before:</strong> Receptionist walks around counting (5-10 minutes, often wrong)<br>
+                    <strong>After:</strong> Glance at screen → "12 people, 8 in hot desk, 2 in each meeting room" (instant, accurate)</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8: Smart Enforcement -->
+        <div class="slide">
+            <div class="slide-header">
+                <h1 class="slide-title">Smart Enforcement</h1>
+                <p class="slide-subtitle">System Alerts, Receptionist Acts</p>
+            </div>
+            <div class="slide-content">
+                <div class="info-box">
+                    <h3>🔒 Three Types of Automated Alerts</h3>
+                    <p>The system detects issues and alerts the receptionist—no manual monitoring needed</p>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin: 20px 0;">
+                    <div class="stage-card" style="border-left-color: #ef4444;">
+                        <h4>1. Time Expiry</h4>
+                        <p style="font-size: 0.85em; margin-top: 10px;"><strong>Day Use after 6:01 PM</strong></p>
+                        <p style="font-size: 0.85em;">→ Wristband turns 🔴 RED on TV</p>
+                        <p style="font-size: 0.85em;">→ Receptionist tablet alerted</p>
+                        <p style="font-size: 0.85em;">→ Options: Escort out / Extend / Ignore</p>
+                    </div>
+
+                    <div class="stage-card" style="border-left-color: #f97316;">
+                        <h4>2. Unauthorized Person Detection</h4>
+                        <p style="font-size: 0.85em; margin-top: 10px;"><strong>Camera count > wristband count</strong></p>
+                        <p style="font-size: 0.85em;">→ Person without wristband detected</p>
+                        <p style="font-size: 0.85em;">→ Receptionist alerted with zone</p>
+                        <p style="font-size: 0.85em;">→ Issue wristband or verify staff</p>
+                    </div>
+
+                    <div class="stage-card" style="border-left-color: #fbbf24;">
+                        <h4>3. Guest Violation</h4>
+                        <p style="font-size: 0.85em; margin-top: 10px;"><strong>Host left, guest still inside</strong></p>
+                        <p style="font-size: 0.85em;">→ SMS sent to host</p>
+                        <p style="font-size: 0.85em;">→ Guest wristband turns RED</p>
+                        <p style="font-size: 0.85em;">→ Receptionist follows up</p>
+                    </div>
+                </div>
+
+                <h2>Receptionist Alert Dashboard</h2>
+                <div class="warning-box">
+                    <p style="font-family: monospace; background: #fff; padding: 15px; border-radius: 8px; margin-top: 10px;">
+                        <strong>⚠️ ALERTS (2):</strong><br>
+                        1. Mike T. - EXPIRED (Desk #08)<br>
+                        &nbsp;&nbsp;&nbsp;[Escort Out] [Extend +2hrs] [Ignore]<br><br>
+                        2. Unauthorized Person - Meeting Room B<br>
+                        &nbsp;&nbsp;&nbsp;[View Camera] [Clear False Alarm]
+                    </p>
+                </div>
+
+                <div class="highlight-box">
+                    <h3>🎯 Enforcement Philosophy</h3>
+                    <table>
+                        <tr>
+                            <td><strong>Primary:</strong></td>
+                            <td>Social accountability—public RED wristband creates natural compliance pressure</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Secondary:</strong></td>
+                            <td>Automated time tracking and charges</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Tertiary:</strong></td>
+                            <td>Receptionist intervention for unresolved cases</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: What You Can Do With Real-Time Data (moved from Slide 4) -->
+        <div class="slide">
+            <div class="slide-header">
+                <h1 class="slide-title">What You Can Do With Real-Time Data</h1>
+                <p class="slide-subtitle">Turning Information Into Action</p>
+            </div>
+            <div class="slide-content">
+                <div class="bridge-sentence">
+                    <strong>With tracking and enforcement in place, you now have something powerful: accurate, real-time data about how your space is being used. Let's look at how this data transforms decision-making.</strong>
+                </div>
+
+                <div class="info-box">
+                    <h3>🔍 Insights That Were Invisible Before</h3>
+                    <p>Without automated tracking, these patterns were impossible to see reliably. Now they're available automatically—every minute of every day.</p>
+                </div>
+
+                <h2>From Data to Decisions</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 45%;">If You Know...</th>
+                            <th style="width: 55%;">You Could...</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Tuesdays are always empty</strong><br><span style="font-size: 0.85em; color: #666;">Consistently low occupancy every week</span></td>
+                            <td><strong>Send a targeted text:</strong> "Come in today, half price!"<br><span style="font-size: 0.85em; color: #28a745;">Fill empty slots with dynamic pricing</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Mondays are always packed</strong><br><span style="font-size: 0.85em; color: #666;">Regularly at or near capacity</span></td>
+                            <td><strong>Charge more for Monday passes</strong><br><span style="font-size: 0.85em; color: #28a745;">Dynamic pricing increases revenue during peak demand</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Afternoons are slow</strong><br><span style="font-size: 0.85em; color: #666;">2 PM - 5 PM consistently underutilized</span></td>
+                            <td><strong>Run events during that time</strong><br><span style="font-size: 0.85em; color: #28a745;">Community workshops, networking, or training sessions</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>You're never at full capacity</strong><br><span style="font-size: 0.85em; color: #666;">Peak utilization stays below 75%</span></td>
+                            <td><strong>Don't rent more space you don't need</strong><br><span style="font-size: 0.85em; color: #28a745;">Avoid unnecessary expansion costs</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Meeting rooms sit unused after 4 PM</strong><br><span style="font-size: 0.85em; color: #666;">Consistent pattern across weeks</span></td>
+                            <td><strong>Offer discounted evening rates</strong><br><span style="font-size: 0.85em; color: #28a745;">Attract startups and freelancers with evening budgets</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Hot desks fill by 9 AM on weekdays</strong><br><span style="font-size: 0.85em; color: #666;">Early birds take all prime spots</span></td>
+                            <td><strong>Implement pre-booking system</strong><br><span style="font-size: 0.85em; color: #28a745;">Guaranteed desks reduce member frustration</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="highlight-box">
+                    <h3>💡 The Business Advantage</h3>
+                    <p><strong>Before:</strong> Decisions based on gut feel or anecdotal observations</p>
+                    <p><strong>After:</strong> Data-driven decisions backed by real-time and historical patterns</p>
+                    <p style="margin-top: 10px; font-size: 0.95em;"><strong>Result:</strong> Higher revenue, better member satisfaction, optimized operations</p>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-top: 20px;">
+                    <div class="stage-card" style="border-left-color: #3b82f6;">
+                        <h5>📊 Dynamic Pricing</h5>
+                        <p style="font-size: 0.85em;">Adjust rates based on real-time demand patterns</p>
+                    </div>
+                    <div class="stage-card" style="border-left-color: #22c55e;">
+                        <h5>📅 Smart Scheduling</h5>
+                        <p style="font-size: 0.85em;">Schedule events during naturally slow periods</p>
+                    </div>
+                    <div class="stage-card" style="border-left-color: #f97316;">
+                        <h5>🎯 Targeted Promotions</h5>
+                        <p style="font-size: 0.85em;">Send offers to members who typically come on slow days</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10: Customer Booking Website (with Additional Feature label) -->
+        <div class="slide">
+            <div class="slide-header">
+                <div><span class="feature-label">✨ Additional Feature</span></div>
+                <h1 class="slide-title" style="margin-top: 15px;">Customer Booking Website</h1>
+                <p class="slide-subtitle">Book from Anywhere, Anytime</p>
+            </div>
+            <div class="slide-content">
+                <div class="success-box">
+                    <h3>🌐 24/7 Online Booking Experience</h3>
+                    <p>Members can check availability and reserve desks from home, work, or on-the-go. No more calling to check if there's space.</p>
+                </div>
+
+                <!-- UI Mockup Container -->
+                <div style="background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%); border-radius: 20px; padding: 30px; margin: 30px 0; box-shadow: 0 10px 40px rgba(0,0,0,0.1);">
+                    <h4 style="color: #1e3a5f; text-align: center; margin-bottom: 20px; font-size: 1.3em;">Live Booking Interface</h4>
+
+                    <!-- Booking Mockup -->
+                    <div style="background: white; border-radius: 15px; padding: 25px; box-shadow: 0 5px 20px rgba(0,0,0,0.08);">
+                        <!-- Date & Time Selection -->
+                        <div style="margin-bottom: 25px;">
+                            <h5 style="color: #2c5282; margin-bottom: 12px; font-size: 1.1em;">📅 Select Date & Time</h5>
+                            <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+                                <div style="background: #f0f9ff; padding: 12px 20px; border-radius: 10px; border: 2px solid #3b82f6;">
+                                    <span style="color: #1e3a5f; font-weight: 600;">January 31, 2026</span>
+                                </div>
+                                <div style="background: #f0fdf4; padding: 12px 20px; border-radius: 10px; border: 2px solid #22c55e;">
+                                    <span style="color: #1e3a5f; font-weight: 600;">9:00 AM - 6:00 PM</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Desk Inventory Grid -->
+                        <div style="margin-bottom: 25px;">
+                            <h5 style="color: #2c5282; margin-bottom: 12px; font-size: 1.1em;">🪑 Desk Availability</h5>
+
+                            <!-- Enhanced Legend with Tiered Pricing -->
+                            <div style="background: #f8fafc; padding: 15px; border-radius: 10px; margin-bottom: 15px; border: 1px solid #e2e8f0;">
+                                <div style="font-size: 0.8em; font-weight: 600; color: #64748b; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Legend</div>
+                                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; font-size: 0.85em;">
+                                    <div style="display: flex; align-items: center; gap: 6px;">
+                                        <span style="font-size: 1.1em;">⭐</span>
+                                        <span style="color: #1e3a5f; font-weight: 600;">Premium</span>
+                                        <span style="color: #f59e0b; font-weight: 700;">₱95/hr</span>
+                                        <span style="color: #64748b;">(8 avail)</span>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 6px;">
+                                        <span style="color: #10b981; font-weight: 600;">●</span>
+                                        <span style="color: #1e3a5f; font-weight: 600;">Standard</span>
+                                        <span style="color: #10b981; font-weight: 700;">₱65/hr</span>
+                                        <span style="color: #64748b;">(30 avail)</span>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 6px;">
+                                        <div style="width: 16px; height: 16px; background: #ef4444; border-radius: 4px;"></div>
+                                        <span style="color: #64748b;">Occupied (8 desks)</span>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 6px;">
+                                        <div style="width: 16px; height: 16px; background: #3b82f6; border-radius: 4px; border: 2px solid #1e3a5f;"></div>
+                                        <span style="color: #1e3a5f; font-weight: 600;">Your Selection (1 desk)</span>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 6px;">
+                                        <div style="width: 16px; height: 16px; background: #fbbf24; border-radius: 4px;"></div>
+                                        <span style="color: #64748b;">Reserved (3 desks)</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Simplified Desk Grid (showing just a few rows for demo) -->
+                            <div style="display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px;">
+                                <div style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; padding: 8px; border-radius: 8px; text-align: center; position: relative; cursor: pointer; transition: transform 0.2s; box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);">
+                                    <span style="position: absolute; top: -5px; right: -5px; font-size: 0.9em; background: white; color: #f59e0b; padding: 2px 5px; border-radius: 10px; font-weight: 700;">⭐</span>
+                                    <div style="font-weight: 700; font-size: 1em;">01</div>
+                                    <div style="font-size: 0.7em; font-weight: 600;">₱95/hr</div>
+                                </div>
+                                <div style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; padding: 8px; border-radius: 8px; text-align: center; position: relative; cursor: pointer;">
+                                    <span style="position: absolute; top: -5px; right: -5px; font-size: 0.9em; background: white; color: #f59e0b; padding: 2px 5px; border-radius: 10px; font-weight: 700;">⭐</span>
+                                    <div style="font-weight: 700; font-size: 1em;">02</div>
+                                    <div style="font-size: 0.7em; font-weight: 600;">₱95/hr</div>
+                                </div>
+                                <div style="background: #ef4444; color: white; padding: 10px; border-radius: 8px; text-align: center; font-weight: 600; font-size: 0.9em; opacity: 0.6;">
+                                    <div style="font-weight: 700; font-size: 1em;">03</div>
+                                    <div style="font-size: 0.65em;">Occupied</div>
+                                </div>
+                                <div style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; padding: 8px; border-radius: 8px; text-align: center; position: relative; cursor: pointer;">
+                                    <span style="position: absolute; top: -5px; right: -5px; font-size: 0.9em; background: white; color: #f59e0b; padding: 2px 5px; border-radius: 10px; font-weight: 700;">⭐</span>
+                                    <div style="font-weight: 700; font-size: 1em;">04</div>
+                                    <div style="font-size: 0.7em; font-weight: 600;">₱95/hr</div>
+                                </div>
+                                <div style="background: linear-gradient(135deg, #3b82f6 0%, #1e3a5f 100%); color: white; padding: 10px; border-radius: 8px; text-align: center; cursor: pointer; border: 3px solid #f59e0b; box-shadow: 0 0 15px rgba(59, 130, 246, 0.5); transform: scale(1.05);">
+                                    <span style="position: absolute; top: -5px; right: -5px; font-size: 0.9em; background: #f59e0b; color: white; padding: 2px 5px; border-radius: 10px; font-weight: 700;">⭐</span>
+                                    <div style="font-weight: 700; font-size: 1.1em;">05</div>
+                                    <div style="font-size: 0.75em; font-weight: 700;">₱95/hr</div>
+                                </div>
+                                <div style="background: #fbbf24; color: white; padding: 10px; border-radius: 8px; text-align: center; font-weight: 600; font-size: 0.9em;">
+                                    <div style="font-weight: 700; font-size: 1em;">06</div>
+                                    <div style="font-size: 0.65em;">Reserved</div>
+                                </div>
+                                <div style="background: #ef4444; color: white; padding: 10px; border-radius: 8px; text-align: center; font-weight: 600; font-size: 0.9em; opacity: 0.6;">
+                                    <div style="font-weight: 700; font-size: 1em;">07</div>
+                                    <div style="font-size: 0.65em;">Occupied</div>
+                                </div>
+                                <div style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; padding: 8px; border-radius: 8px; text-align: center; position: relative; cursor: pointer;">
+                                    <span style="position: absolute; top: -5px; right: -5px; font-size: 0.9em; background: white; color: #f59e0b; padding: 2px 5px; border-radius: 10px; font-weight: 700;">⭐</span>
+                                    <div style="font-weight: 700; font-size: 1em;">08</div>
+                                    <div style="font-size: 0.7em; font-weight: 600;">₱95/hr</div>
+                                </div>
+                                <div style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; padding: 8px; border-radius: 8px; text-align: center; position: relative; cursor: pointer;">
+                                    <span style="position: absolute; top: -5px; right: -5px; font-size: 0.9em; background: white; color: #f59e0b; padding: 2px 5px; border-radius: 10px; font-weight: 700;">⭐</span>
+                                    <div style="font-weight: 700; font-size: 1em;">09</div>
+                                    <div style="font-size: 0.7em; font-weight: 600;">₱95/hr</div>
+                                </div>
+                                <div style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; padding: 8px; border-radius: 8px; text-align: center; position: relative; cursor: pointer;">
+                                    <span style="position: absolute; top: -5px; right: -5px; font-size: 0.9em; background: white; color: #f59e0b; padding: 2px 5px; border-radius: 10px; font-weight: 700;">⭐</span>
+                                    <div style="font-weight: 700; font-size: 1em;">10</div>
+                                    <div style="font-size: 0.7em; font-weight: 600;">₱95/hr</div>
+                                </div>
+
+                                <!-- Row 2 - Standard Desks -->
+                                <div style="background: #ef4444; color: white; padding: 10px; border-radius: 8px; text-align: center; font-weight: 600; font-size: 0.9em; opacity: 0.6;">
+                                    <div style="font-weight: 700; font-size: 1em;">11</div>
+                                    <div style="font-size: 0.65em;">Occupied</div>
+                                </div>
+                                <div style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; padding: 10px; border-radius: 8px; text-align: center; cursor: pointer; box-shadow: 0 2px 6px rgba(16, 185, 129, 0.2);">
+                                    <div style="font-weight: 700; font-size: 1em;">12</div>
+                                    <div style="font-size: 0.7em; font-weight: 600;">₱65/hr</div>
+                                </div>
+                                <div style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; padding: 10px; border-radius: 8px; text-align: center; cursor: pointer;">
+                                    <div style="font-weight: 700; font-size: 1em;">13</div>
+                                    <div style="font-size: 0.7em; font-weight: 600;">₱65/hr</div>
+                                </div>
+                                <div style="background: #fbbf24; color: white; padding: 10px; border-radius: 8px; text-align: center; font-weight: 600; font-size: 0.9em;">
+                                    <div style="font-weight: 700; font-size: 1em;">14</div>
+                                    <div style="font-size: 0.65em;">Reserved</div>
+                                </div>
+                                <div style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; padding: 10px; border-radius: 8px; text-align: center; cursor: pointer;">
+                                    <div style="font-weight: 700; font-size: 1em;">15</div>
+                                    <div style="font-size: 0.7em; font-weight: 600;">₱65/hr</div>
+                                </div>
+                                <div style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; padding: 10px; border-radius: 8px; text-align: center; cursor: pointer;">
+                                    <div style="font-weight: 700; font-size: 1em;">16</div>
+                                    <div style="font-size: 0.7em; font-weight: 600;">₱65/hr</div>
+                                </div>
+                                <div style="background: #ef4444; color: white; padding: 10px; border-radius: 8px; text-align: center; font-weight: 600; font-size: 0.9em; opacity: 0.6;">
+                                    <div style="font-weight: 700; font-size: 1em;">17</div>
+                                    <div style="font-size: 0.65em;">Occupied</div>
+                                </div>
+                                <div style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; padding: 10px; border-radius: 8px; text-align: center; cursor: pointer;">
+                                    <div style="font-weight: 700; font-size: 1em;">18</div>
+                                    <div style="font-size: 0.7em; font-weight: 600;">₱65/hr</div>
+                                </div>
+                                <div style="background: #ef4444; color: white; padding: 10px; border-radius: 8px; text-align: center; font-weight: 600; font-size: 0.9em; opacity: 0.6;">
+                                    <div style="font-weight: 700; font-size: 1em;">19</div>
+                                    <div style="font-size: 0.65em;">Occupied</div>
+                                </div>
+                                <div style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; padding: 10px; border-radius: 8px; text-align: center; cursor: pointer;">
+                                    <div style="font-weight: 700; font-size: 1em;">20</div>
+                                    <div style="font-size: 0.7em; font-weight: 600;">₱65/hr</div>
+                                </div>
+                            </div>
+                            <p style="text-align: center; margin-top: 15px; font-size: 0.85em; color: #64748b; font-style: italic;">+ 30 more desks shown in full system</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 11: User Types & Pricing (simplified) -->
+        <div class="slide">
+            <div class="slide-header">
+                <h1 class="slide-title">User Types & Pricing</h1>
+                <p class="slide-subtitle">Simple, Transparent Structure</p>
+            </div>
+            <div class="slide-content">
+                <h2>User Types (Color-Coded Wristbands)</h2>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 20px 0;">
+                    <div class="stage-card" style="border-left-color: #3b82f6;">
+                        <h4><span class="wristband wristband-blue">🔵 BLUE</span></h4>
+                        <h5>Member</h5>
+                        <p style="font-size: 0.85em;">Registered with active subscription</p>
+                        <p style="font-size: 0.85em;">All zones based on package</p>
+                        <p style="font-size: 0.85em;">Can book 30 days ahead</p>
+                    </div>
+
+                    <div class="stage-card" style="border-left-color: #fbbf24;">
+                        <h4><span class="wristband wristband-yellow">🟡 YELLOW</span></h4>
+                        <h5>Guest of Member</h5>
+                        <p style="font-size: 0.85em;">Pre-registered by host</p>
+                        <p style="font-size: 0.85em;">Hot desk + lounge only</p>
+                        <p style="font-size: 0.85em;"><span style="color: #dc3545;">Host must be present!</span></p>
+                    </div>
+
+                    <div class="stage-card" style="border-left-color: #f97316;">
+                        <h4><span class="wristband wristband-orange">🟠 ORANGE</span></h4>
+                        <h5>Walk-in</h5>
+                        <p style="font-size: 0.85em;">Book at tablet upon arrival</p>
+                        <p style="font-size: 0.85em;">No account needed - quick checkout</p>
+                        <p style="font-size: 0.85em;">Pay-as-you-go (no deposit)</p>
+                        <p style="font-size: 0.85em;">Same-day booking only</p>
+                    </div>
+                </div>
+
+                <h2>Pricing Structure</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Package</th>
+                            <th>Rate</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Day Use</strong></td>
+                            <td>₱300</td>
+                            <td>6AM-6PM (auto expiry at 6:01PM)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Night Use</strong></td>
+                            <td>₱200</td>
+                            <td>6:01PM-6AM</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Hourly</strong></td>
+                            <td>₱65/hr</td>
+                            <td>Minimum 1 hour</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Meeting Room</strong></td>
+                            <td>₱600/hr</td>
+                            <td>Pre-booked slot</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Meeting Room Overtime</strong></td>
+                            <td>₱400/hr</td>
+                            <td>After booked slot ends</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Walk-in Extension</strong></td>
+                            <td>₱150</td>
+                            <td>+3 hours add-on</td>
+                        </tr>
+                        <tr>
+                            <td><strong>3-Month Package</strong></td>
+                            <td>₱5,000 one-time</td>
+                            <td>24/7 for 90 days</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="info-box">
+                    <h3>💡 Deposit Policy</h3>
+                    <p><strong>₱300 wristband deposit</strong> - Refunded upon return. Auto-charged after 24 hours if not returned (exceeds hardware cost).</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 12: Hardware Overview (simplified with "What this means" column) -->
+        <div class="slide">
+            <div class="slide-header">
+                <h1 class="slide-title">Hardware Overview</h1>
+                <p class="slide-subtitle">Simple, Proven Technology</p>
+            </div>
+            <div class="slide-content">
+                <div class="info-box">
+                    <h3>Core Components</h3>
+                    <p>Everything you need for automated tracking—explained in plain language</p>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Component</th>
+                            <th>What It Is</th>
+                            <th>What This Means</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Smart Wristbands</strong></td>
+                            <td>Small wearable devices</td>
+                            <td>Members wear them; system tracks location automatically. Battery lasts 9 months. Water-resistant.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Ceiling Sensors</strong><br>(6 units)</td>
+                            <td>Small detectors mounted on ceiling</td>
+                            <td>Placed around your space to detect wristband signals. Determine which zone someone is in.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Check-in Tablet</strong></td>
+                            <td>10" Android tablet with stand</td>
+                            <td>Members scan QR code to check in. Assigns wristband. Processes payments if needed.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Public Display TV</strong></td>
+                            <td>55" Smart TV</td>
+                            <td>Shows everyone present, desk availability, who's in which zone. Visible to all members.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Wristband Return Box</strong></td>
+                            <td>Collection box with sensor</td>
+                            <td>Members drop wristbands here when leaving. System automatically checks them out.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="highlight-box">
+                    <h3>✅ What Makes This Simple</h3>
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-top: 15px;">
+                        <div>
+                            <p><strong>Proven Technology:</strong> Used in retail, hospitals, and events worldwide</p>
+                            <p><strong>Long Battery Life:</strong> Wristbands last 9 months before replacement needed</p>
+                        </div>
+                        <div>
+                            <p><strong>Minimal Installation:</strong> Sensors attach to ceiling—no drilling or construction</p>
+                            <p><strong>Low Maintenance:</strong> System runs automatically with minimal oversight</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="success-box">
+                    <h3>🔧 Installation Process</h3>
+                    <ol style="margin: 10px 0;">
+                        <li>Mount 6 ceiling sensors (takes 2-3 hours)</li>
+                        <li>Set up tablet and TV at reception (plug and play)</li>
+                        <li>Configure wristbands (done during setup)</li>
+                        <li>Train receptionist (30 minutes)</li>
+                        <li>Go live!</li>
+                    </ol>
+                    <p style="margin-top: 10px; font-size: 0.9em;"><strong>Total setup time:</strong> Half a day. No construction. No disruption to business.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 13: System Benefits -->
+        <div class="slide">
+            <div class="slide-header">
+                <h1 class="slide-title">System Benefits</h1>
+                <p class="slide-subtitle">What You Get With Smart Automation</p>
+            </div>
+            <div class="slide-content">
+                <div class="metric-grid">
+                    <div class="metric-card">
+                        <div class="metric-value">&lt;10s</div>
+                        <div class="metric-label">Check-in Time</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">Real-Time</div>
+                        <div class="metric-label">Visibility</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">24/7</div>
+                        <div class="metric-label">Availability</div>
+                    </div>
+                </div>
+
+                <h2>Key Benefits</h2>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">
+                    <div class="stage-card" style="border-left-color: #28a745;">
+                        <h5>⚡ Eliminate Check-in Queues</h5>
+                        <p style="font-size: 0.85em;">Self-service reduces peak hour waits to near zero</p>
+                    </div>
+                    <div class="stage-card" style="border-left-color: #3b82f6;">
+                        <h5>📊 Real-Time Visibility</h5>
+                        <p style="font-size: 0.85em;">Know exactly who's where, anytime</p>
+                    </div>
+                    <div class="stage-card" style="border-left-color: #22c55e;">
+                        <h5>⏱️ Automated Time Enforcement</h5>
+                        <p style="font-size: 0.85em;">No more manual tracking of day-use expirations</p>
+                    </div>
+                    <div class="stage-card" style="border-left-color: #f97316;">
+                        <h5>📈 Improve Space Utilization</h5>
+                        <p style="font-size: 0.85em;">Data insights help optimize desk allocation</p>
+                    </div>
+                    <div class="stage-card" style="border-left-color: #8b5cf6;">
+                        <h5>💰 Reduce Revenue Leakage</h5>
+                        <p style="font-size: 0.85em;">From 10-15% down to &lt;1% with automation</p>
+                    </div>
+                    <div class="stage-card" style="border-left-color: #ec4899;">
+                        <h5>😊 Better Member Experience</h5>
+                        <p style="font-size: 0.85em;">Fast, seamless access feels premium</p>
+                    </div>
+                    <div class="stage-card" style="border-left-color: #06b6d4;">
+                        <h5>🌐 Online Booking & Desk Reservation</h5>
+                        <p style="font-size: 0.85em;">Members book from anywhere, anytime; guaranteed desk</p>
+                    </div>
+                    <div class="stage-card" style="border-left-color: #84cc16;">
+                        <h5>📉 Reduced Administrative Calls</h5>
+                        <p style="font-size: 0.85em;">Members check availability themselves instead of calling</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 14: How You Make More Money -->
+        <div class="slide">
+            <div class="slide-header">
+                <h1 class="slide-title">How You Make More Money</h1>
+                <p class="slide-subtitle">The Bottom Line</p>
+            </div>
+            <div class="slide-content">
+                <div class="success-box" style="text-align: center; padding: 40px;">
+                    <h2 style="font-size: 3em; margin-bottom: 20px;">9-14%</h2>
+                    <p style="font-size: 1.5em;">More Money in Your Pocket</p>
+                    <p style="margin-top: 20px;">Just by stopping money from slipping through the cracks</p>
+                </div>
+
+                <h2>Where You're Losing Money Now</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>The Problem</th>
+                            <th>Now</th>
+                            <th>With Our System</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Day-use overstay</strong><br><span style="font-size: 0.85em; color: #666;">Member stays past 6 PM</span></td>
+                            <td><span style="color: #dc3545;">Often undetected</span><br><em>Free revenue lost</em></td>
+                            <td><span style="color: #28a745;">Automated alert</span><br><em>Pay extension or leave</em></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Guest overstay</strong><br><span style="font-size: 0.85em; color: #666;">Host leaves, guest stays</span></td>
+                            <td><span style="color: #dc3545;">Rarely caught</span><br><em>₱150-₱300 lost</em></td>
+                            <td><span style="color: #28a745;">Instant notification</span><br><em>Immediate follow-up</em></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Unauthorized people</strong><br><span style="font-size: 0.85em; color: #666;">Sharing day-use passes</span></td>
+                            <td><span style="color: #dc3545;">Impossible to track</span><br><em>Revenue leakage</em></td>
+                            <td><span style="color: #28a745;">Camera + wristband count</span><br><em>Alerted instantly</em></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Peak capacity unknown</strong><br><span style="font-size: 0.85em; color: #666;">Can't optimize pricing</span></td>
+                            <td><span style="color: #dc3545;">Flat pricing only</span><br><em>Missed revenue</em></td>
+                            <td><span style="color: #28a745;">Data-driven pricing</span><br><em>Charge more when busy</em></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Slide 15: Risk Management -->
+        <div class="slide">
+            <div class="slide-header">
+                <h1 class="slide-title">Risk Management</h1>
+                <p class="slide-subtitle">We've Thought of Everything</p>
+            </div>
+            <div class="slide-content">
+                <div class="warning-box">
+                    <h3>Common Concerns Addressed</h3>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Concern</th>
+                            <th>Mitigation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>System goes down</strong></td>
+                            <td>Receptionist switches to manual check-in; system queues data for sync when restored</td>
+                        </tr>
+                        <tr>
+                            <td><strong>WiFi fails</strong></td>
+                            <td>Sensors cache data locally; receptionist uses paper backup</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Wristband battery dies</strong></td>
+                            <td>User-replaceable; dashboard alerts when low; spare pool available</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Wristband not returned</strong></td>
+                            <td>₱300 deposit auto-charged after 24h; exceeds hardware cost</td>
+                        </tr>
+                        <tr>
+                            <td><strong>False alerts</strong></td>
+                            <td>Receptionist one-tap "Clear False Alarm"; staff wear special wristbands excluded from count</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Member can't use QR</strong></td>
+                            <td>Receptionist always available for manual check-in override</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h2>What Doesn't Change</h2>
+                <div class="highlight-box">
+                    <table>
+                        <tr>
+                            <td><strong>Your receptionist is still there</strong></td>
+                            <td>Just doing higher-value work instead of manual tracking</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Members can still get help</strong></td>
+                            <td>Human assistance always available for those who want it</td>
+                        </tr>
+                        <tr>
+                            <td><strong>You retain full control</strong></td>
+                            <td>Receptionist has override buttons for any situation</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="success-box">
+                    <h3>🛡️ Why This Is Low-Risk</h3>
+                    <ul>
+                        <li><strong>Proven technology:</strong> Smart tracking is widely used in retail and hospitality</li>
+                        <li><strong>Receptionist remains:</strong> No job displacement, just role enhancement</li>
+                        <li><strong>Incremental rollout:</strong> Start with beta members, expand as confidence grows</li>
+                        <li><strong>Manual fallback:</strong> System can be bypassed entirely if needed</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 16: Call to Action -->
+        <div class="slide">
+            <div class="slide-header">
+                <h1 class="slide-title">Your Next Move</h1>
+                <p class="slide-subtitle">Will You Seize This Opportunity?</p>
+            </div>
+            <div class="slide-content">
+                <div style="max-width: 900px; margin: 0 auto;">
+                    <div style="background: linear-gradient(135deg, #fff5f5 0%, #fed7d7 100%); border-left: 5px solid #e53e3e; padding: 30px; border-radius: 8px; margin-bottom: 30px;">
+                        <p style="font-size: 1.3em; color: #1e3a5f; font-weight: 600; margin: 0;">
+                            Your competitors are watching. The operators who invest in smart systems now will be the ones who win long-term. You have an opportunity to leap ahead—or wait and play catch-up later.
+                        </p>
+                    </div>
+
+                    <h2 style="text-align: center; margin-bottom: 30px;">What You Get With Smart Automation</h2>
+
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 30px 0;">
+                        <div class="stage-card" style="border-left-color: #3b82f6; text-align: center;">
+                            <div style="font-size: 2.5em; margin-bottom: 10px;">👁️</div>
+                            <h5>Real-Time Visibility</h5>
+                            <p style="font-size: 0.85em;">Know who's in your space right now</p>
+                        </div>
+                        <div class="stage-card" style="border-left-color: #22c55e; text-align: center;">
+                            <div style="font-size: 2.5em; margin-bottom: 10px;">⚡</div>
+                            <h5>&lt;10 Second Check-ins</h5>
+                            <p style="font-size: 0.85em;">No more lines. No more frustration.</p>
+                        </div>
+                        <div class="stage-card" style="border-left-color: #f97316; text-align: center;">
+                            <div style="font-size: 2.5em; margin-bottom: 10px;">😊</div>
+                            <h5>Happy Members</h5>
+                            <p style="font-size: 0.85em;">They notice. They stay. They tell others.</p>
+                        </div>
+                    </div>
+
+                    <div class="highlight-box" style="text-align: center;">
+                        <p style="font-size: 1.1em; margin-bottom: 10px;"><strong>The future of coworking is smart, automated, and data-driven.</strong></p>
+                        <p style="font-size: 1em;">The question is: will you lead it—or follow?</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 17: Thank You -->
+        <div class="slide">
+            <div style="display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100%; text-align: center;">
+                <div style="font-size: 8em; margin-bottom: 30px;">🙏</div>
+                <h1 style="font-size: 4em; color: #1e3a5f; margin-bottom: 20px;">Thank You</h1>
+                <p style="font-size: 1.3em; color: #4a5568;">We appreciate your time and consideration</p>
+                <div style="margin-top: 40px;">
+                    <p style="font-size: 1.1em; color: #666;">Questions? Ready to move forward?</p>
+                    <p style="font-size: 1.2em; color: #1e3a5f; font-weight: 600; margin-top: 15px;">Let's talk.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="navigation">
+            <button class="nav-button" id="prevBtn" onclick="previousSlide()">← Previous</button>
+            <div class="slide-counter">
+                <span id="currentSlide">1</span> / <span id="totalSlides">17</span>
+            </div>
+            <button class="nav-button" id="nextBtn" onclick="nextSlide()">Next →</button>
+        </div>
+        <div class="keyboard-hint">
+            Use arrow keys (← →) or keyboard (A/D) to navigate | Home/End to jump to first/last slide
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const progressFill = document.getElementById('progressFill');
+        const currentSlideSpan = document.getElementById('currentSlide');
+        const totalSlidesSpan = document.getElementById('totalSlides');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+
+        // Initialize
+        totalSlidesSpan.textContent = totalSlides;
+        updateSlide();
+
+        function updateSlide() {
+            // Hide all slides
+            slides.forEach(slide => slide.classList.remove('active'));
+
+            // Show current slide
+            slides[currentSlide].classList.add('active');
+
+            // Update counter
+            currentSlideSpan.textContent = currentSlide + 1;
+
+            // Update progress bar
+            const progress = ((currentSlide + 1) / totalSlides) * 100;
+            progressFill.style.width = progress + '%';
+
+            // Update button states
+            prevBtn.disabled = currentSlide === 0;
+            nextBtn.disabled = currentSlide === totalSlides - 1;
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                updateSlide();
+            }
+        }
+
+        function previousSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlide();
+            }
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowRight' || event.key === 'd' || event.key === 'D') {
+                nextSlide();
+            } else if (event.key === 'ArrowLeft' || event.key === 'a' || event.key === 'A') {
+                previousSlide();
+            } else if (event.key === 'Home') {
+                currentSlide = 0;
+                updateSlide();
+            } else if (event.key === 'End') {
+                currentSlide = totalSlides - 1;
+                updateSlide();
+            }
+        });
+
+        // Touch swipe support for mobile
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.addEventListener('touchstart', e => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        document.addEventListener('touchend', e => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            const swipeThreshold = 50;
+            const diff = touchStartX - touchEndX;
+
+            if (Math.abs(diff) > swipeThreshold) {
+                if (diff > 0) {
+                    nextSlide();
+                } else {
+                    previousSlide();
+                }
+            }
+        }
+    </script>
+</body>
+</html>
